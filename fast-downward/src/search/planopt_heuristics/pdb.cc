@@ -42,9 +42,52 @@ PatternDatabase::PatternDatabase(const TNFTask &task, const Pattern &pattern)
       later on. This is sufficient to turn the search into a regression since
       the task is in TNF.
     */
-    queue.push({0, projection.rank_state(projected_task.goal_state)});
+    TNFState goal_state = projected_task.goal_state;
+    int goal_index = projection.rank_state(goal_state);
+    distances[goal_index] = 0;
+    queue.push({0, goal_index});
 
-    // TODO: add your code for exercise (b) here.
+    while (!queue.empty()) {
+        QueueEntry entry = queue.top();
+        queue.pop();
+
+        int current_h = entry.first;
+        int state_index = entry.second;
+
+        if (current_h > distances[state_index]) {
+            continue;
+        }
+
+        TNFState state = projection.unrank_state(state_index);
+
+        for (const TNFOperator &op : projected_task.operators) {
+            bool applicable_in_regression = true;
+            TNFState predecessor = state;
+
+            for (const TNFOperatorEntry &op_entry : op.entries) {
+                int var_id = op_entry.variable_id;
+                int pre = op_entry.precondition_value;
+                int eff = op_entry.effect_value;
+
+                if (state[var_id] != eff) {
+                    applicable_in_regression = false;
+                    break;
+                }
+                predecessor[var_id] = pre;
+            }
+
+            if (!applicable_in_regression) {
+                continue;
+            }
+
+            int pred_index = projection.rank_state(predecessor);
+            int new_h = current_h + op.cost;
+            if (new_h < distances[pred_index]) {
+                distances[pred_index] = new_h;
+                queue.push({new_h, pred_index});
+            }
+        }
+    }
 }
 
 int PatternDatabase::lookup_distance(const TNFState &original_state) const {

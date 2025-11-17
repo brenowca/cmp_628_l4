@@ -28,8 +28,24 @@ vector<vector<int>> build_compatibility_graph(const vector<Pattern> &patterns, c
     */
 
     vector<vector<int>> graph(patterns.size());
-    
-    // TODO: add your code for exercise (d) here.
+
+    for (size_t i = 0; i < patterns.size(); ++i) {
+        for (size_t j = i + 1; j < patterns.size(); ++j) {
+            bool additive = true;
+            for (const TNFOperator &op : task.operators) {
+                if (affects_pattern(op, patterns[i]) &&
+                    affects_pattern(op, patterns[j])) {
+                    additive = false;
+                    break;
+                }
+            }
+            if (additive) {
+                graph[i].push_back(static_cast<int>(j));
+                graph[j].push_back(static_cast<int>(i));
+            }
+        }
+    }
+
     return graph;
 }
 
@@ -71,8 +87,17 @@ int CanonicalPatternDatabases::compute_heuristic(const TNFState &original_state)
        */
        int h = 0;
 
-       // TODO: add your code for exercise (d) here.
-       
+       for (const vector<int> &clique : maximal_additive_sets) {
+           int sum = 0;
+           for (int idx : clique) {
+               sum += heuristic_values[idx];
+           }
+           if (sum > h) {
+               h = sum;
+           }
+       }
+
+       return h;
 }
 
 

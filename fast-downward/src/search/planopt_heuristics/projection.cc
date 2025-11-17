@@ -39,7 +39,8 @@ Projection::Projection(const TNFTask &task, const Pattern &pattern)
       projected_task.initial_state and projected_task.goal_state.
     */
 
-    // TODO: add your code for exercise (a) here.
+    projected_task.initial_state = project_state(task.initial_state);
+    projected_task.goal_state = project_state(task.goal_state);
 
     /*
       Project operators and create the projected operators in
@@ -47,7 +48,31 @@ Projection::Projection(const TNFTask &task, const Pattern &pattern)
       projection.
     */
 
-    // TODO: add your code for exercise (a) here.
+    for (const TNFOperator &op : task.operators) {
+        vector<TNFOperatorEntry> projected_entries;
+        projected_entries.reserve(op.entries.size());
+
+        for (const TNFOperatorEntry &entry : op.entries) {
+            int projected_var = variable_mapping[entry.variable_id];
+            if (projected_var == -1) {
+                continue;
+            }
+            if (entry.precondition_value == entry.effect_value) {
+                continue;
+            }
+            projected_entries.emplace_back(
+                projected_var,
+                entry.precondition_value,
+                entry.effect_value);
+        }
+
+        if (projected_entries.empty()) {
+            continue;
+        }
+
+        projected_task.operators.emplace_back(
+            projected_entries, op.cost, op.name);
+    }
 }
 
 TNFState Projection::project_state(const TNFState &original_state) const {
