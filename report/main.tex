@@ -8,11 +8,12 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{geometry}
+\usepackage{subcaption}
 
 \geometry{margin=2.5cm}
 
 \title{CMP628 -- List 4, Exercise 2\\PlanOpt Pattern Databases and Canonical PDBs}
-\author{<Your Name>}
+\author{Breno W. Carvalho}
 \date{\today}
 
 \begin{document}
@@ -137,20 +138,38 @@ expanded states and the search/total time per instance. The plots allow a
 visual comparison between the built-in and PlanOpt implementations across
 instances and pattern sizes.
 
+% \begin{figure}[ht]
+%   \centering
+%   \includegraphics[width=0.8\linewidth]{figs/ex2c_k1000_expanded}
+%   \includegraphics[width=0.8\linewidth]{figs/ex2c_k100000_expanded}
+%   \caption{Exercise 2(c): expanded states for $k=1000$ and $k=100000$.}
+%   \label{fig:ex2c-expanded}
+% \end{figure}
+
+% \begin{figure}[ht]
+%   \centering
+%   \includegraphics[width=0.8\linewidth]{figs/ex2c_k1000_search_time}
+%   \includegraphics[width=0.8\linewidth]{figs/ex2c_k100000_search_time}
+%   \caption{Exercise 2(c): search time for $k=1000$ and $k=100000$.}
+%   \label{fig:ex2c-time}
+% \end{figure}
+
 \begin{figure}[ht]
+\begin{subfigure}[t]{0.5\textwidth}
   \centering
   \includegraphics[width=0.8\linewidth]{figs/ex2c_k1000_expanded}
   \includegraphics[width=0.8\linewidth]{figs/ex2c_k100000_expanded}
   \caption{Exercise 2(c): expanded states for $k=1000$ and $k=100000$.}
   \label{fig:ex2c-expanded}
-\end{figure}
-
-\begin{figure}[ht]
+\end{subfigure}
+%
+\begin{subfigure}[t]{0.5\textwidth}
   \centering
   \includegraphics[width=0.8\linewidth]{figs/ex2c_k1000_search_time}
   \includegraphics[width=0.8\linewidth]{figs/ex2c_k100000_search_time}
   \caption{Exercise 2(c): search time for $k=1000$ and $k=100000$.}
   \label{fig:ex2c-time}
+\end{subfigure}
 \end{figure}
 
 In the discussion you should comment on:
@@ -182,17 +201,20 @@ Figures~\ref{fig:ex2e-expanded} and~\ref{fig:ex2e-time} show the number of
 expanded states and the total time per instance for all three heuristics.
 
 \begin{figure}[ht]
+
+\begin{subfigure}[t]{0.5\textwidth}
   \centering
   \includegraphics[width=0.8\linewidth]{figs/ex2e_expanded}
   \caption{Exercise 2(e): expanded states on \texttt{nomystery}.}
   \label{fig:ex2e-expanded}
-\end{figure}
-
-\begin{figure}[ht]
+\end{subfigure}
+%
+\begin{subfigure}[t]{0.5\textwidth}
   \centering
   \includegraphics[width=0.8\linewidth]{figs/ex2e_total_time}
   \caption{Exercise 2(e): total time on \texttt{nomystery}.}
   \label{fig:ex2e-time}
+\end{subfigure}
 \end{figure}
 
 Here you should discuss:
