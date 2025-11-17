@@ -1,5 +1,5 @@
 TEX := latexmk
-TEXFLAGS := -pdf
+TEXFLAGS := -pdf -silent -outdir=.
 
 .PHONY: report clean
 
