@@ -85,8 +85,9 @@ def main():
         tex.write("Instance & $k$ & Impl & Expanded & Search time & Total time\\\\\n")
         tex.write("\\midrule\n")
         for rec in sorted(records, key=lambda r: (r["k"], r["instance"], r["impl"])):
+            impl=rec['impl'].replace('_', '\\_')
             line = (
-                f"{rec['instance']} & {rec['k']} & {rec['impl']} & "
+                f"{rec['instance']} & {rec['k']} & {impl} & "
                 f"{rec['expanded']} & {rec['search_time']:.3f} & "
                 f"{rec['total_time']:.3f}\\\\\n"
             )

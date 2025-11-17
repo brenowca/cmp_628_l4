@@ -81,9 +81,10 @@ def main():
         tex.write("\\toprule\n")
         tex.write("Instance & $k$ & Impl & Expanded & Total time\\\\\n")
         tex.write("\\midrule\n")
-        for rec in sorted(records, key=lambda r: (r["k"], r["instance"], r["impl"])):  # type: ignore[index]
+        for rec in sorted(records, key=lambda r: (r["k"], r["instance"], r["impl"].replace('_','\\_'))):  # type: ignore[index]
+            impl = rec['impl'].replace('_', '\\_')
             line = (
-                f"{rec['instance']} & {rec['k']} & {rec['impl']} & "
+                f"{rec['instance']} & {rec['k']} & {impl} & "
                 f"{rec['expanded']} & {rec['total_time']:.3f}\\\\\n"
             )
             tex.write(line)
