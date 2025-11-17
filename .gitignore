@@ -1,0 +1,12 @@
+fast-downward/**/*.py
+fast-downward/builds/*
+fast-downward/driver/*
+fast-downward/__pycache__/*
+report/*.out
+report/*.fls
+report/*.fdb*
+report/*.aux
+report/*.log
+*.pdf
+*.csv
+*.log

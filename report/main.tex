@@ -1,0 +1,217 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+\geometry{margin=2.5cm}
+
+\title{CMP628 -- List 4, Exercise 2\\PlanOpt Pattern Databases and Canonical PDBs}
+\author{<Your Name>}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This report presents the implementation and evaluation of pattern database
+(PDB) and canonical PDB heuristics in the Fast Downward planning system as
+required for Exercise~2 of List~4. We implement projection to patterns, build
+pattern databases via backward uniform-cost search, and construct canonical PDB
+heuristics based on maximal additive subsets of a pattern collection. We then
+compare our implementations to the built-in heuristics on the \texttt{castle}
+and \texttt{nomystery-opt11-strips} benchmark domains, using time and memory
+limits of 60~seconds and 2~GB, respectively.
+
+\section{Implementation}
+
+\subsection{Exercise 2(a): Projection}
+
+We completed the class responsible for projecting a TNF task to a given
+pattern. For a pattern $P \subseteq V$, the projected task keeps only
+variables in $P$, with their original domain sizes. The initial and goal
+states are obtained by projecting the original TNF states to the variables in
+$P$.
+
+Operators are projected by restricting their entries to variables in $P$ and
+removing entries on variables outside $P$. Operators that become no-ops (i.e.,
+with no changing entries) are discarded. The resulting projected operators
+explicitly encode only those effects that matter for the pattern.
+
+The correctness of the implementation was validated using the built-in test
+suite by running:
+\begin{verbatim}
+./fast-downward.py --test-projections
+\end{verbatim}
+which compares the projected tasks against hand-crafted expectations.
+
+\subsection{Exercise 2(b): Pattern Database}
+
+We implemented the construction of a pattern database as a backward
+uniform-cost search over the abstract state space defined by the projection.
+Each abstract state is represented by its perfect-hash index, computed using
+precomputed multipliers. Distances for all abstract states are initialized to
+infinity.
+
+The search is started from the abstract goal state with distance~0. In the
+regression view, for each operator and each currently expanded state, we treat
+the operator's effect as a precondition and compute predecessor states by
+setting affected variables to their precondition values. For every applicable
+operator, we relax the distance of the predecessor state with the operator
+cost. The priority queue orders states by their distance to ensure
+uniform-cost search.
+
+The resulting distance table stores, for every abstract state, the cost of an
+optimal plan to reach the abstract goal. For a concrete state, the heuristic
+value is obtained by projecting the state, hashing it to its index, and
+returning the stored distance.
+
+\subsection{Exercise 2(d): Canonical Pattern Databases}
+
+We implemented canonical PDBs by first building a compatibility graph over a
+given collection of patterns. Two patterns are connected by an edge if they
+are additive: no operator affects both patterns simultaneously. Formally, for
+each operator in the TNF task we check whether it changes variables in both
+patterns; if it does, the patterns are not compatible.
+
+Given the compatibility graph, we use the provided maximal-clique algorithm to
+compute all maximal additive subsets of patterns. For a given state, we first
+evaluate all individual PDBs. The canonical heuristic value is then defined as
+the maximum, over all maximal additive sets, of the sum of the PDB values in
+that set. If any PDB returns infinity (unsolvability), the canonical heuristic
+also returns infinity.
+
+\section{Experimental Setup}
+
+All experiments are run with a time limit of 60~seconds and a memory limit of
+2~GB per run, enforced via \texttt{ulimit}. We use the Fast Downward version
+bundled in this repository, compiled with:
+\begin{verbatim}
+cd fast-downward
+./build.py
+\end{verbatim}
+
+Experiments are automated using the provided scripts:
+\begin{itemize}
+  \item \textbf{Exercise 2(c)}: \texttt{run-ex-c} runs the single-PDB
+    experiments on the \texttt{castle} instances using
+    \texttt{pdb(pattern=greedy(k))} and our \texttt{planopt\_pdb}
+    implementation for $k \in \{1000, 100000\}$.
+  \item \textbf{Exercise 2(e)}: \texttt{run-ex-e} runs the canonical PDB
+    experiments on \texttt{nomystery-opt11-strips} using pre-defined pattern
+    collections, comparing the built-in \texttt{cpdbs}, a single PDB with
+    \texttt{greedy(1000)}, and our \texttt{planopt\_cpdbs} implementation.
+\end{itemize}
+
+For each configuration we record the number of expanded states up to the last
+f-layer (``Expanded until last jump'') as well as search and total times. The
+scripts write their outputs to the \texttt{results} directory. Small Python
+scripts then parse these logs to produce CSV files and \LaTeX{} tables, and a
+plotting script generates PDF figures for the report.
+
+\section{Results and Discussion}
+
+\subsection{Exercise 2(c): Single Pattern Database on \texttt{castle}}
+
+Table~\ref{tab:ex2c-results} summarizes the results of the single-PDB
+experiments for $k \in \{1000, 100000\}$, comparing the built-in
+\texttt{pdb(pattern=greedy(k))} implementation to our
+\texttt{planopt\_pdb(pattern=P)} implementation with the same patterns.
+
+\begin{table}[ht]
+  \centering
+  \caption{Results for Exercise 2(c): single PDB on \texttt{castle}.}
+  \label{tab:ex2c-results}
+  \input{tables/ex2c_results}
+\end{table}
+
+Figures~\ref{fig:ex2c-expanded} and~\ref{fig:ex2c-time} show the number of
+expanded states and the search/total time per instance. The plots allow a
+visual comparison between the built-in and PlanOpt implementations across
+instances and pattern sizes.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figs/ex2c_k1000_expanded}
+  \includegraphics[width=0.8\linewidth]{figs/ex2c_k100000_expanded}
+  \caption{Exercise 2(c): expanded states for $k=1000$ and $k=100000$.}
+  \label{fig:ex2c-expanded}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figs/ex2c_k1000_search_time}
+  \includegraphics[width=0.8\linewidth]{figs/ex2c_k100000_search_time}
+  \caption{Exercise 2(c): search time for $k=1000$ and $k=100000$.}
+  \label{fig:ex2c-time}
+\end{figure}
+
+In the discussion you should comment on:
+\begin{itemize}
+  \item How close the PlanOpt implementation is to the built-in one in terms
+    of expanded states and time.
+  \item The impact of increasing $k$ from 1000 to 100000 on preprocessing and
+    search time.
+  \item Any systematic deviations that might indicate remaining differences in
+    the implementation.
+\end{itemize}
+
+\subsection{Exercise 2(e): Canonical Pattern Databases on \texttt{nomystery}}
+
+Table~\ref{tab:ex2e-results} shows the results for canonical PDBs on the
+\texttt{nomystery-opt11-strips} instances. We compare three heuristics:
+built-in canonical PDBs, a single greedy PDB with up to 1000 abstract states,
+and our PlanOpt canonical PDB implementation using the same pattern
+collections.
+
+\begin{table}[ht]
+  \centering
+  \caption{Results for Exercise 2(e): canonical PDBs on \texttt{nomystery}.}
+  \label{tab:ex2e-results}
+  \input{tables/ex2e_results}
+\end{table}
+
+Figures~\ref{fig:ex2e-expanded} and~\ref{fig:ex2e-time} show the number of
+expanded states and the total time per instance for all three heuristics.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figs/ex2e_expanded}
+  \caption{Exercise 2(e): expanded states on \texttt{nomystery}.}
+  \label{fig:ex2e-expanded}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figs/ex2e_total_time}
+  \caption{Exercise 2(e): total time on \texttt{nomystery}.}
+  \label{fig:ex2e-time}
+\end{figure}
+
+Here you should discuss:
+\begin{itemize}
+  \item Whether canonical PDBs (both built-in and PlanOpt) give better
+    heuristics (fewer expansions) than a single PDB.
+  \item The overhead of canonical PDB preprocessing compared to the gains
+    during search.
+  \item How closely the PlanOpt implementation tracks the built-in canonical
+    PDB heuristic.
+\end{itemize}
+
+\section{Conclusion}
+
+We implemented projection, pattern databases, and canonical pattern databases
+in the PlanOpt framework and evaluated them on two benchmark domains under
+strict resource limits. The experiments show how the PlanOpt implementations
+compare to the built-in Fast Downward heuristics and illustrate the
+trade-offs between pattern size, number of patterns, and search performance.
+
+\end{document}
+
